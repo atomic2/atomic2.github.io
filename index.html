@@ -395,6 +395,14 @@
       });
     }
 
+function openAppWindow(url, windowName) {
+      const fullUrl = new URL(url, location.href).href;
+      const win = window.open(fullUrl, windowName || "_blank", "noopener,width=520,height=840");
+      if (win) {
+        win.focus();
+      }
+    }
+
     function renderApps() {
       const q = searchQuery.trim().toLowerCase();
       let filtered = APPS.filter((app) => {
@@ -406,6 +414,52 @@
           app.description.toLowerCase().includes(q);
         return matchesCat && matchesSearch;
       });
+
+      // Float the linked app (?app=golf) to the top so Facebook visitors see it immediately
+      if (focusedAppId) {
+        filtered = [...filtered].sort((a, b) => (a.id === focusedAppId ? -1 : b.id === focusedAppId ? 1 : 0));
+        clearFocusBtn.classList.remove("hidden");
+      } else {
+        clearFocusBtn.classList.add("hidden");
+      }
+
+      appCount.textContent = `${filtered.length} ${filtered.length === 1 ? "app" : "apps"}`;
+
+      if (filtered.length === 0) {
+        appGrid.innerHTML = `<div class="app-card"><p class="app-desc">No apps match that filter yet.</p></div>`;
+        return;
+      }
+
+      appGrid.innerHTML = filtered
+        .map((app) => {
+          const isFeatured = app.id === focusedAppId;
+          const openUrl = buildAppLaunchUrl(app.url, false);
+          return `
+            <div class="app-card ${isFeatured ? "featured" : ""}" data-app-id="${app.id}">
+              <div>
+                <div class="card-top">
+                  <span class="badge ${app.badgeClass || "blue"}">${app.category}</span>
+                  <span class="status-dot">${isFeatured ? "★ Selected App" : (app.status || "Ready")}</span>
+                </div>
+                <div class="app-title">${app.name}</div>
+                <p class="app-desc">${app.description}</p>
+              </div>
+              <div class="card-footer">
+                <span class="path-label">${app.url}</span>
+                <div class="controls">
+                  ${
+                    app.extraLink
+                      ? `<button type="button" class="pill-btn" onclick="openAppWindow('${buildAppLaunchUrl(app.extraLink.url, false)}', '${app.id}_extra')">${app.extraLink.label}</button>`
+                      : ""
+                  }
+                  <button type="button" class="pill-btn primary" onclick="openAppWindow('${openUrl}', '${app.id}')">Open →</button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
 
       // Float the linked app (?app=golf) to the top so Facebook visitors see it immediately
       if (focusedAppId) {
