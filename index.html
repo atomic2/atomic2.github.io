@@ -200,7 +200,8 @@
       box-shadow: 0 0 0 3px rgba(59, 102, 245, 0.22);
     }
 
-    /* Christmas Theme — App Tiles Only (Candy Cane Corner Ribbon + Santa Hat) */
+    /* Christmas Theme — Header & App Tiles (Candy Cane Corner Ribbon + Santa Hat) */
+    body.xmas-tiles .header,
     body.xmas-tiles .app-card {
       position: relative;
       overflow: hidden;
@@ -211,6 +212,7 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
+    [data-theme="light"] body.xmas-tiles .header,
     [data-theme="light"] body.xmas-tiles .app-card {
       border-color: rgba(22, 163, 74, 0.48);
       background:
@@ -218,7 +220,7 @@
         var(--card);
     }
 
-    /* Diagonal Candy Cane Ribbon across upper-right corner */
+    body.xmas-tiles .header::before,
     body.xmas-tiles .app-card::before {
       content: "";
       position: absolute;
@@ -241,7 +243,7 @@
       z-index: 2;
     }
 
-    /* Santa Hat perched by the candy cane corner */
+    body.xmas-tiles .header::after,
     body.xmas-tiles .app-card::after {
       content: "🎅";
       position: absolute;
@@ -253,6 +255,10 @@
       filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
       pointer-events: none;
       z-index: 3;
+    }
+
+    body.xmas-tiles .header .controls {
+      padding-right: 48px;
     }
 
     body.xmas-tiles .app-card .card-top {
