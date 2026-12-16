@@ -200,6 +200,47 @@
       box-shadow: 0 0 0 3px rgba(59, 102, 245, 0.22);
     }
 
+    /* Christmas Theme — App Tiles Only */
+    body.xmas-tiles .app-card {
+      position: relative;
+      border-color: rgba(34, 197, 94, 0.45);
+      background:
+        linear-gradient(180deg, rgba(22, 101, 52, 0.16) 0%, rgba(153, 27, 27, 0.08) 100%),
+        var(--card);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    [data-theme="light"] body.xmas-tiles .app-card {
+      border-color: rgba(22, 163, 74, 0.45);
+      background:
+        linear-gradient(180deg, rgba(22, 163, 74, 0.09) 0%, rgba(220, 38, 38, 0.05) 100%),
+        var(--card);
+    }
+
+    body.xmas-tiles .app-card::before {
+      content: "🎄";
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      font-size: 0.95rem;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    body.xmas-tiles .app-card .card-top {
+      padding-right: 26px;
+    }
+
+    body.xmas-tiles .app-card:hover {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22);
+    }
+
+    body.xmas-tiles .app-card.featured {
+      border-color: #eab308;
+      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.25);
+    }
+
     .card-top {
       display: flex;
       justify-content: space-between;
@@ -284,6 +325,7 @@
       <div class="controls">
         <input type="search" id="searchInput" placeholder="Search apps or tools..." aria-label="Search apps" />
         <button class="pill-btn primary" id="installHubBtn">+ Save Hub</button>
+        <button class="pill-btn" id="xmasBtn" type="button">🎄 Xmas</button>
         <button class="pill-btn" id="themeBtn">☀ Light</button>
       </div>
     </div>
@@ -396,7 +438,6 @@
     const matchedApp = findAppByParam(rawAppParam);
     let focusedAppId = matchedApp ? matchedApp.id : "";
 
-    // Optional instant redirect when ?app=Free-GP-tabs/&redirect=1 is used
     if (matchedApp && params.get("redirect") === "1") {
       const targetUrl = new URL(matchedApp.url, location.href);
       targetUrl.searchParams.set("from", "hub");
@@ -559,7 +600,27 @@
       applyTheme(isLight ? "dark" : "light");
     });
 
+    const xmasBtn = document.getElementById("xmasBtn");
+    function applyXmasTiles(enabled) {
+      document.body.classList.toggle("xmas-tiles", Boolean(enabled));
+      xmasBtn.classList.toggle("active", Boolean(enabled));
+      xmasBtn.textContent = enabled ? "🎄 Xmas On" : "🎄 Xmas";
+      try {
+        localStorage.setItem("hub_xmas_tiles", enabled ? "1" : "0");
+      } catch (_) {}
+    }
+
+    xmasBtn.addEventListener("click", () => {
+      applyXmasTiles(!document.body.classList.contains("xmas-tiles"));
+    });
+
     applyTheme(localStorage.getItem("hub_theme") || "dark");
+    let savedXmas = "1";
+    try {
+      savedXmas = localStorage.getItem("hub_xmas_tiles") ?? "1";
+    } catch (_) {}
+    applyXmasTiles(savedXmas === "1");
+
     renderCategories();
     renderApps();
   </script>
