@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>atomic2 ad free • App Hub</title>
   <meta name="theme-color" content="#0f1012" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
     :root {
       --bg: #0f1012;
@@ -303,6 +305,10 @@
 
   <script>
   // Add every new app you create here—use `id` in Facebook links (?app=golf, etc.)
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
     const APPS = [
       {
         id: "golf",
