@@ -303,7 +303,7 @@
     </div>
   </div>
 
- <script>
+<script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
@@ -395,7 +395,7 @@
       });
     }
 
-function openAppWindow(url, windowName) {
+    function openAppWindow(url, windowName) {
       const fullUrl = new URL(url, location.href).href;
       const win = window.open(fullUrl, windowName || "_blank", "noopener,width=520,height=840");
       if (win) {
@@ -453,54 +453,6 @@ function openAppWindow(url, windowName) {
                       : ""
                   }
                   <button type="button" class="pill-btn primary" onclick="openAppWindow('${openUrl}', '${app.id}')">Open →</button>
-                </div>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-      // Float the linked app (?app=golf) to the top so Facebook visitors see it immediately
-      if (focusedAppId) {
-        filtered = [...filtered].sort((a, b) => (a.id === focusedAppId ? -1 : b.id === focusedAppId ? 1 : 0));
-        clearFocusBtn.classList.remove("hidden");
-      } else {
-        clearFocusBtn.classList.add("hidden");
-      }
-
-      appCount.textContent = `${filtered.length} ${filtered.length === 1 ? "app" : "apps"}`;
-
-      if (filtered.length === 0) {
-        appGrid.innerHTML = `<div class="app-card"><p class="app-desc">No apps match that filter yet.</p></div>`;
-        return;
-      }
-
-      appGrid.innerHTML = filtered
-        .map((app) => {
-          const isFeatured = app.id === focusedAppId;
-          const openUrl = buildAppLaunchUrl(app.url, false);
-          const saveUrl = buildAppLaunchUrl(app.url, true);
-          return `
-            <div class="app-card ${isFeatured ? "featured" : ""}" data-app-id="${app.id}">
-              <div>
-                <div class="card-top">
-                  <span class="badge ${app.badgeClass || "blue"}">${app.category}</span>
-                  <span class="status-dot">${isFeatured ? "★ Selected App" : (app.status || "Ready")}</span>
-                </div>
-                <div class="app-title">${app.name}</div>
-                <p class="app-desc">${app.description}</p>
-              </div>
-              <div class="card-footer">
-                <span class="path-label">${app.url}</span>
-                <div class="controls">
-                  ${
-                    app.extraLink
-                      ? `<a class="pill-btn" href="${buildAppLaunchUrl(app.extraLink.url, false)}">${app.extraLink.label}</a>`
-                      : ""
-                  }
-                 
-                  <a class="pill-btn primary" href="${openUrl}">Open →</a>
                 </div>
               </div>
             </div>
