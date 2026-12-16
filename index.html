@@ -200,10 +200,11 @@
       box-shadow: 0 0 0 3px rgba(59, 102, 245, 0.22);
     }
 
-    /* Christmas Theme — App Tiles Only */
+    /* Christmas Theme — App Tiles Only (Candy Cane Corner Ribbon + Santa Hat) */
     body.xmas-tiles .app-card {
       position: relative;
-      border-color: rgba(34, 197, 94, 0.45);
+      overflow: hidden;
+      border-color: rgba(34, 197, 94, 0.48);
       background:
         linear-gradient(180deg, rgba(22, 101, 52, 0.16) 0%, rgba(153, 27, 27, 0.08) 100%),
         var(--card);
@@ -211,34 +212,61 @@
     }
 
     [data-theme="light"] body.xmas-tiles .app-card {
-      border-color: rgba(22, 163, 74, 0.45);
+      border-color: rgba(22, 163, 74, 0.48);
       background:
         linear-gradient(180deg, rgba(22, 163, 74, 0.09) 0%, rgba(220, 38, 38, 0.05) 100%),
         var(--card);
     }
 
+    /* Diagonal Candy Cane Ribbon across upper-right corner */
     body.xmas-tiles .app-card::before {
-      content: "🎄";
+      content: "";
       position: absolute;
-      top: 12px;
-      right: 14px;
-      font-size: 0.95rem;
-      opacity: 0.85;
+      top: 13px;
+      right: -30px;
+      width: 112px;
+      height: 15px;
+      transform: rotate(45deg);
+      background: repeating-linear-gradient(
+        -45deg,
+        #dc2626 0px,
+        #dc2626 6px,
+        #ffffff 6px,
+        #ffffff 12px
+      );
+      border-top: 1px solid rgba(255, 255, 255, 0.55);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.28);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
       pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Santa Hat perched by the candy cane corner */
+    body.xmas-tiles .app-card::after {
+      content: "🎅";
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 1.15rem;
+      line-height: 1;
+      transform: rotate(14deg);
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+      pointer-events: none;
+      z-index: 3;
     }
 
     body.xmas-tiles .app-card .card-top {
-      padding-right: 26px;
+      padding-right: 48px;
     }
 
     body.xmas-tiles .app-card:hover {
       border-color: #ef4444;
-      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22);
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.24);
     }
 
     body.xmas-tiles .app-card.featured {
       border-color: #eab308;
-      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.25);
+      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.26);
     }
 
     .card-top {
