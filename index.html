@@ -303,13 +303,12 @@
     </div>
   </div>
 
-  <script>
-  // Add every new app you create here—use `id` in Facebook links (?app=golf, etc.)
-
+ <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
-    
+
+    // Add every new app you create here—use `id` in Facebook links (?app=golf, etc.)
     const APPS = [
       {
         id: "golf",
