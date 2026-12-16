@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>atomic2 ad free • App Hub</title>
+  <meta name="theme-color" content="#0f1012" />
+  <style>
+    :root {
+      --bg: #0f1012;
+      --card: #17181c;
+      --card-inner: #1d1f24;
+      --border: #2a2d35;
+      --hover: #262930;
+      --text: #f1f3f5;
+      --muted: #8a8f98;
+      --blue: #3b66f5;
+      --blue-bg: rgba(59, 102, 245, 0.16);
+      --blue-text: #8ab4ff;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.16);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --purple: #a855f7;
+      --purple-bg: rgba(168, 85, 247, 0.16);
+    }
+
+    [data-theme="light"] {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --card-inner: #f1f3f7;
+      --border: #d8dee9;
+      --hover: #e4e8f0;
+      --text: #111827;
+      --muted: #5f6b7c;
+      --blue: #2563eb;
+      --blue-bg: rgba(37, 99, 235, 0.12);
+      --blue-text: #1d4ed8;
+      --green: #16a34a;
+      --green-bg: rgba(22, 163, 74, 0.14);
+      --amber: #d97706;
+      --amber-bg: rgba(217, 119, 6, 0.14);
+      --purple: #9333ea;
+      --purple-bg: rgba(147, 51, 234, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      padding: 20px 16px;
+      scrollbar-width: none;
+    }
+    html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .fb-banner {
+      background: var(--blue-bg);
+      border: 1px solid var(--blue);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+
+    .header h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    input[type="search"] {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      outline: none;
+      min-width: 200px;
+    }
+    input[type="search"]:focus { border-color: var(--blue); }
+
+    .filter-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cat-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill-btn:hover { background: var(--hover); }
+    .pill-btn.active, .pill-btn.primary {
+      background: var(--blue-bg);
+      border-color: var(--blue);
+      color: var(--blue-text);
+    }
+
+    .count-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 700px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .app-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .app-card:hover {
+      border-color: var(--blue);
+      transform: translateY(-1px);
+    }
+
+    .app-card.featured {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(59, 102, 245, 0.22);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .badge.green { background: var(--green-bg); color: var(--green); }
+    .badge.amber { background: var(--amber-bg); color: var(--amber); }
+    .badge.blue { background: var(--blue-bg); color: var(--blue-text); }
+    .badge.purple { background: var(--purple-bg); color: var(--purple); }
+
+    .status-dot {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .app-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .app-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .path-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding-top: 4px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Shown automatically when opened inside Facebook / Instagram in-app browser -->
+    <div class="fb-banner hidden" id="fbBanner">
+      <div>
+        <strong>Opened from Facebook:</strong> Tap <strong>⋮</strong> (top right) or <strong>Share</strong> → <strong>Open in Browser</strong> (Chrome / Safari) so you can save the app icon to your Home Screen or Desktop.
+      </div>
+      <button class="pill-btn" id="dismissFbBtn">Got it</button>
+    </div>
+
+    <div class="header">
+      <div>
+        <h1>atomic2 ad free apps</h1>
+        <p>Open any app below or save its icon directly to your phone or desktop</p>
+      </div>
+      <div class="controls">
+        <input type="search" id="searchInput" placeholder="Search apps or tools..." aria-label="Search apps" />
+        <button class="pill-btn primary" id="installHubBtn">+ Save Hub</button>
+        <button class="pill-btn" id="themeBtn">☀ Light</button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="cat-pills" id="categoryPills"></div>
+      <div class="controls">
+        <button class="pill-btn hidden" id="clearFocusBtn">Show All Apps</button>
+        <div class="count-label" id="appCount"></div>
+      </div>
+    </div>
+
+    <div class="grid" id="appGrid"></div>
+
+    <div class="footer-note">
+      Facebook share links: <code>https://atomic2.github.io/?app=golf</code> • <code>?app=tabs</code> • <code>?app=metronome</code> • <code>?app=gym</code>
+    </div>
+  </div>
+
+  <script>
+    // Add every new app you create here—use `id` in Facebook links (?app=golf, etc.)
+    const APPS = [
+      {
+        id: "golf",
+        name: "Golf Scorecard & GPS",
+        category: "Golf",
+        badgeClass: "green",
+        status: "Live",
+        url: "./Golf/",
+        extraLink: { label: "Mapper", url: "./Golf/mapper.html" },
+        description: "Live fairway-to-green GPS yardages, shot distance tracking, multiplayer rooms, and hole-by-hole scoring."
+      },
+      {
+        id: "mapper",
+        name: "Golf Course Mapper",
+        category: "Golf",
+        badgeClass: "green",
+        status: "Live",
+        url: "./Golf/mapper.html",
+        extraLink: { label: "Scorecard", url: "./Golf/" },
+        description: "Satellite pin placement for greens and multi-tee boxes (T1, T2, T3) with live Supabase sync."
+      },
+      {
+        id: "tabs",
+        name: "Guitar tabs free",
+        category: "Music",
+        badgeClass: "blue",
+        status: "Live",
+        url: "./Free-GP-tabs/",
+        description: "Fetch and play guitar pro tabs for free."
+      },
+      {
+        id: "metronome",
+        name: "Free metranome",
+        category: "Music",
+        badgeClass: "blue",
+        status: "Live",
+        url: "./Metranome/",
+        description: "Free metranome and speed trainer."
+      },
+      {
+        id: "gym",
+        name: "Gym app",
+        category: "Fitness",
+        badgeClass: "purple",
+        status: "Live",
+        url: "./Gym-app/",
+        description: "Free gym app record and track your progress."
+      }
+    ];
+
+    const params = new URLSearchParams(location.search);
+    let focusedAppId = (params.get("app") || params.get("from") || "").trim().toLowerCase();
+    let activeCategory = "All";
+    let searchQuery = "";
+
+    const appGrid = document.getElementById("appGrid");
+    const categoryPills = document.getElementById("categoryPills");
+    const appCount = document.getElementById("appCount");
+    const searchInput = document.getElementById("searchInput");
+    const clearFocusBtn = document.getElementById("clearFocusBtn");
+
+    // Detect Facebook / Instagram in-app browser
+    if (/FBAN|FBAV|Instagram/i.test(navigator.userAgent || "")) {
+      document.getElementById("fbBanner").classList.remove("hidden");
+    }
+    document.getElementById("dismissFbBtn").addEventListener("click", () => {
+      document.getElementById("fbBanner").classList.add("hidden");
+    });
+
+    function buildAppLaunchUrl(baseUrl, withShortcut = false) {
+      const url = new URL(baseUrl, location.href);
+      url.searchParams.set("from", "hub");
+      if (withShortcut) url.searchParams.set("shortcut", "1");
+      return url.pathname + url.search;
+    }
+
+    function renderCategories() {
+      const categories = ["All", ...new Set(APPS.map((a) => a.category))];
+      categoryPills.innerHTML = categories
+        .map(
+          (cat) => `
+          <button class="pill-btn ${cat === activeCategory ? "active" : ""}" data-cat="${cat}">
+            ${cat}
+          </button>
+        `
+        )
+        .join("");
+
+      categoryPills.querySelectorAll("button[data-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderApps();
+        });
+      });
+    }
+
+    function renderApps() {
+      const q = searchQuery.trim().toLowerCase();
+      let filtered = APPS.filter((app) => {
+        const matchesCat = activeCategory === "All" || app.category === activeCategory;
+        const matchesSearch =
+          !q ||
+          app.name.toLowerCase().includes(q) ||
+          app.category.toLowerCase().includes(q) ||
+          app.description.toLowerCase().includes(q);
+        return matchesCat && matchesSearch;
+      });
+
+      // Float the linked app (?app=golf) to the top so Facebook visitors see it immediately
+      if (focusedAppId) {
+        filtered = [...filtered].sort((a, b) => (a.id === focusedAppId ? -1 : b.id === focusedAppId ? 1 : 0));
+        clearFocusBtn.classList.remove("hidden");
+      } else {
+        clearFocusBtn.classList.add("hidden");
+      }
+
+      appCount.textContent = `${filtered.length} ${filtered.length === 1 ? "app" : "apps"}`;
+
+      if (filtered.length === 0) {
+        appGrid.innerHTML = `<div class="app-card"><p class="app-desc">No apps match that filter yet.</p></div>`;
+        return;
+      }
+
+      appGrid.innerHTML = filtered
+        .map((app) => {
+          const isFeatured = app.id === focusedAppId;
+          const openUrl = buildAppLaunchUrl(app.url, false);
+          const saveUrl = buildAppLaunchUrl(app.url, true);
+          return `
+            <div class="app-card ${isFeatured ? "featured" : ""}" data-app-id="${app.id}">
+              <div>
+                <div class="card-top">
+                  <span class="badge ${app.badgeClass || "blue"}">${app.category}</span>
+                  <span class="status-dot">${isFeatured ? "★ Selected App" : (app.status || "Ready")}</span>
+                </div>
+                <div class="app-title">${app.name}</div>
+                <p class="app-desc">${app.description}</p>
+              </div>
+              <div class="card-footer">
+                <span class="path-label">${app.url}</span>
+                <div class="controls">
+                  ${
+                    app.extraLink
+                      ? `<a class="pill-btn" href="${buildAppLaunchUrl(app.extraLink.url, false)}">${app.extraLink.label}</a>`
+                      : ""
+                  }
+                  <a class="pill-btn" href="${saveUrl}" title="Open app and save icon to Home Screen or Desktop">+ Save Icon</a>
+                  <a class="pill-btn primary" href="${openUrl}">Open →</a>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    clearFocusBtn.addEventListener("click", () => {
+      focusedAppId = "";
+      const url = new URL(location.href);
+      url.searchParams.delete("app");
+      url.searchParams.delete("from");
+      history.replaceState(null, "", url.pathname);
+      renderApps();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderApps();
+    });
+
+    // Hub PWA Install / Save Shortcut prompt
+    let deferredHubPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredHubPrompt = e;
+    });
+
+    document.getElementById("installHubBtn").addEventListener("click", async () => {
+      if (deferredHubPrompt) {
+        deferredHubPrompt.prompt();
+        await deferredHubPrompt.userChoice;
+        deferredHubPrompt = null;
+      } else {
+        alert("To save this App Hub to your device:\n• Android / Chrome: Tap ⋮ (top right) → 'Install app' or 'Add to Home screen'\n• iPhone / Safari: Tap Share (□↑) → 'Add to Home Screen'\n• Desktop Chrome / Edge: Click the install icon in the address bar.");
+      }
+    });
+
+    const themeBtn = document.getElementById("themeBtn");
+    function applyTheme(theme) {
+      if (theme === "light") {
+        document.documentElement.setAttribute("data-theme", "light");
+        themeBtn.textContent = "☾ Night";
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        themeBtn.textContent = "☀ Light";
+      }
+      localStorage.setItem("hub_theme", theme);
+    }
+
+    themeBtn.addEventListener("click", () => {
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      applyTheme(isLight ? "dark" : "light");
+    });
+
+    applyTheme(localStorage.getItem("hub_theme") || "dark");
+    renderCategories();
+    renderApps();
+  </script>
+</body>
+</html>
