@@ -46,7 +46,7 @@
       --purple-bg: rgba(147, 51, 234, 0.14);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -299,19 +299,19 @@
     <div class="grid" id="appGrid"></div>
 
     <div class="footer-note">
-      Facebook share links: <code>https://atomic2.github.io/?app=golf</code> • <code>?app=tabs</code> • <code>?app=metronome</code> • <code>?app=gym</code>
+      Facebook share links: <code>https://atomic2.github.io/?app=golf</code> • <code>?app=tabs</code> • <code>?app=metronome</code> • <code>?app=volumetrack</code>
     </div>
   </div>
 
-<script>
+  <script>
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
 
-    // Add every new app you create here—use `id` in Facebook links (?app=golf, etc.)
     const APPS = [
       {
         id: "golf",
+        aliases: ["golf-scorecard", "golfscorecard"],
         name: "Golf Scorecard & GPS",
         category: "Golf",
         badgeClass: "green",
@@ -321,6 +321,7 @@
       },
       {
         id: "tabs",
+        aliases: ["free-gp-tabs", "freegptabs", "gp-tabs", "guitar-tabs"],
         name: "Guitar tabs free",
         category: "Music",
         badgeClass: "blue",
@@ -330,6 +331,7 @@
       },
       {
         id: "metronome",
+        aliases: ["metranome", "free-metronome", "free-metranome"],
         name: "Free metranome",
         category: "Music",
         badgeClass: "blue",
@@ -337,8 +339,9 @@
         url: "./Metranome/",
         description: "Free metranome and speed trainer."
       },
-        {
+      {
         id: "volumetrack",
+        aliases: ["gym", "volume-tracker", "volumetracker"],
         name: "VolumeTrack",
         category: "Fitness",
         badgeClass: "purple",
@@ -348,6 +351,7 @@
       },
       {
         id: "scales",
+        aliases: ["guitar-scales-and-chords", "guitar-scales"],
         name: "Guitar Scales & Chords",
         category: "Music",
         badgeClass: "blue",
@@ -357,6 +361,7 @@
       },
       {
         id: "tuner",
+        aliases: ["guitar-tuner"],
         name: "Guitar Tuner",
         category: "Music",
         badgeClass: "blue",
@@ -366,8 +371,38 @@
       }
     ];
 
+    function normalizeSlug(raw = "") {
+      return String(raw).trim().toLowerCase().replace(/^\/+|\/+$/g, "");
+    }
+
+    function findAppByParam(rawParam) {
+      const target = normalizeSlug(rawParam);
+      if (!target) return null;
+      return APPS.find((app) => {
+        if (normalizeSlug(app.id) === target) return true;
+        if (Array.isArray(app.aliases) && app.aliases.some((a) => normalizeSlug(a) === target)) return true;
+        try {
+          const parsedUrl = new URL(app.url, location.href);
+          const lastSeg = normalizeSlug(parsedUrl.pathname.split("/").filter(Boolean).pop() || "");
+          return lastSeg === target;
+        } catch (_) {
+          return false;
+        }
+      }) || null;
+    }
+
     const params = new URLSearchParams(location.search);
-    let focusedAppId = (params.get("app") || params.get("from") || "").trim().toLowerCase();
+    const rawAppParam = params.get("app") || params.get("from") || "";
+    const matchedApp = findAppByParam(rawAppParam);
+    let focusedAppId = matchedApp ? matchedApp.id : "";
+
+    // Optional instant redirect when ?app=Free-GP-tabs/&redirect=1 is used
+    if (matchedApp && params.get("redirect") === "1") {
+      const targetUrl = new URL(matchedApp.url, location.href);
+      targetUrl.searchParams.set("from", "hub");
+      location.replace(targetUrl.toString());
+    }
+
     let activeCategory = "All";
     let searchQuery = "";
 
@@ -377,7 +412,6 @@
     const searchInput = document.getElementById("searchInput");
     const clearFocusBtn = document.getElementById("clearFocusBtn");
 
-    // Detect Facebook / Instagram in-app browser
     if (/FBAN|FBAV|Instagram/i.test(navigator.userAgent || "")) {
       document.getElementById("fbBanner").classList.remove("hidden");
     }
@@ -433,7 +467,6 @@
         return matchesCat && matchesSearch;
       });
 
-      // Float the linked app (?app=golf) to the top so Facebook visitors see it immediately
       if (focusedAppId) {
         filtered = [...filtered].sort((a, b) => (a.id === focusedAppId ? -1 : b.id === focusedAppId ? 1 : 0));
         clearFocusBtn.classList.remove("hidden");
@@ -493,7 +526,6 @@
       renderApps();
     });
 
-    // Hub PWA Install / Save Shortcut prompt
     let deferredHubPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
