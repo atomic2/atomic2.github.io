@@ -474,7 +474,6 @@
 
     if (matchedApp && params.get("redirect") === "1") {
       const targetUrl = new URL(matchedApp.url, location.href);
-      targetUrl.searchParams.set("from", "hub");
       location.replace(targetUrl.toString());
     }
 
@@ -494,20 +493,25 @@
       document.getElementById("fbBanner").classList.add("hidden");
     });
 
-    function buildAppLaunchUrl(baseUrl, withShortcut = false) {
-      const url = new URL(baseUrl, location.href);
-      url.searchParams.set("from", "hub");
-      if (withShortcut) url.searchParams.set("shortcut", "1");
-      return url.pathname + url.search;
+    function resolveCleanAppUrl(baseUrl) {
+      return new URL(baseUrl, location.href).href;
+    }
+
+    function openAppWindow(url) {
+      const fullUrl = resolveCleanAppUrl(url);
+      const win = window.open(fullUrl, "_blank", "noopener");
+      if (win) {
+        win.focus();
+      }
     }
 
     async function saveAppShortcut(appId) {
       const app = APPS.find((a) => a.id === appId);
       if (!app) return;
 
-      const shortcutUrl = new URL(buildAppLaunchUrl(app.url, true), location.href).href;
+      const cleanUrl = resolveCleanAppUrl(app.url);
 
-      if (deferredHubPrompt && new URL(app.url, location.href).origin === location.origin) {
+      if (deferredHubPrompt && new URL(cleanUrl).origin === location.origin) {
         try {
           deferredHubPrompt.prompt();
           await deferredHubPrompt.userChoice;
@@ -516,15 +520,10 @@
         } catch (_) {}
       }
 
-      const win = window.open(shortcutUrl, `${app.id}_shortcut`, "noopener,width=520,height=840");
-      if (win) {
-        win.focus();
-      } else {
-        location.href = shortcutUrl;
-      }
+      openAppWindow(cleanUrl);
 
       alert(
-        `To save "${app.name}" to your Home Screen or Desktop:\n` +
+        `Opened "${app.name}". To save its icon to your Home Screen or Desktop:\n` +
         `• Android / Chrome: Tap ⋮ (top right) → "Add to Home screen" or "Install app"\n` +
         `• iPhone / Safari: Tap Share (□↑) → "Add to Home Screen"\n` +
         `• Desktop Chrome / Edge: Open the browser menu → "Cast, save, and share" → "Create shortcut..."`
@@ -550,14 +549,6 @@
           renderApps();
         });
       });
-    }
-
-    function openAppWindow(url, windowName) {
-      const fullUrl = new URL(url, location.href).href;
-      const win = window.open(fullUrl, windowName || "_blank", "noopener,width=520,height=840");
-      if (win) {
-        win.focus();
-      }
     }
 
     function renderApps() {
@@ -589,7 +580,7 @@
       appGrid.innerHTML = filtered
         .map((app) => {
           const isFeatured = app.id === focusedAppId;
-          const openUrl = buildAppLaunchUrl(app.url, false);
+          const cleanUrl = resolveCleanAppUrl(app.url);
           return `
             <div class="app-card ${isFeatured ? "featured" : ""}" data-app-id="${app.id}">
               <div>
@@ -606,10 +597,10 @@
                   <button type="button" class="pill-btn" data-save-app="${app.id}" title="Save shortcut for ${app.name}">⬇ Save</button>
                   ${
                     app.extraLink
-                      ? `<button type="button" class="pill-btn" onclick="openAppWindow('${buildAppLaunchUrl(app.extraLink.url, false)}', '${app.id}_extra')">${app.extraLink.label}</button>`
+                      ? `<button type="button" class="pill-btn" onclick="openAppWindow('${resolveCleanAppUrl(app.extraLink.url)}')">${app.extraLink.label}</button>`
                       : ""
                   }
-                  <button type="button" class="pill-btn primary" onclick="openAppWindow('${openUrl}', '${app.id}')">Open →</button>
+                  <button type="button" class="pill-btn primary" onclick="openAppWindow('${cleanUrl}')">Open →</button>
                 </div>
               </div>
             </div>
