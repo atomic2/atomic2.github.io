@@ -501,6 +501,36 @@
       return url.pathname + url.search;
     }
 
+    async function saveAppShortcut(appId) {
+      const app = APPS.find((a) => a.id === appId);
+      if (!app) return;
+
+      const shortcutUrl = new URL(buildAppLaunchUrl(app.url, true), location.href).href;
+
+      if (deferredHubPrompt && new URL(app.url, location.href).origin === location.origin) {
+        try {
+          deferredHubPrompt.prompt();
+          await deferredHubPrompt.userChoice;
+          deferredHubPrompt = null;
+          return;
+        } catch (_) {}
+      }
+
+      const win = window.open(shortcutUrl, `${app.id}_shortcut`, "noopener,width=520,height=840");
+      if (win) {
+        win.focus();
+      } else {
+        location.href = shortcutUrl;
+      }
+
+      alert(
+        `To save "${app.name}" to your Home Screen or Desktop:\n` +
+        `• Android / Chrome: Tap ⋮ (top right) → "Add to Home screen" or "Install app"\n` +
+        `• iPhone / Safari: Tap Share (□↑) → "Add to Home Screen"\n` +
+        `• Desktop Chrome / Edge: Open the browser menu → "Cast, save, and share" → "Create shortcut..."`
+      );
+    }
+
     function renderCategories() {
       const categories = ["All", ...new Set(APPS.map((a) => a.category))];
       categoryPills.innerHTML = categories
@@ -573,6 +603,7 @@
               <div class="card-footer">
                 <span class="path-label">${app.url}</span>
                 <div class="controls">
+                  <button type="button" class="pill-btn" data-save-app="${app.id}" title="Save shortcut for ${app.name}">⬇ Save</button>
                   ${
                     app.extraLink
                       ? `<button type="button" class="pill-btn" onclick="openAppWindow('${buildAppLaunchUrl(app.extraLink.url, false)}', '${app.id}_extra')">${app.extraLink.label}</button>`
@@ -586,6 +617,12 @@
         })
         .join("");
     }
+
+    appGrid.addEventListener("click", (e) => {
+      const saveBtn = e.target.closest("button[data-save-app]");
+      if (!saveBtn) return;
+      saveAppShortcut(saveBtn.dataset.saveApp);
+    });
 
     clearFocusBtn.addEventListener("click", () => {
       focusedAppId = "";
