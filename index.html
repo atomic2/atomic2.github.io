@@ -402,7 +402,7 @@
         category: "Music",
         badgeClass: "blue",
         status: "Live",
-        url: "https://atomic2.github.io/Free-GP-tabs/",
+        url: "./Free-GP-tabs/",
         description: "Fetch and play guitar pro tabs for free."
       },
       {
@@ -422,7 +422,7 @@
         category: "Fitness",
         badgeClass: "purple",
         status: "Live",
-        url: "https://atomic2.github.io/Volume-Tracker/",
+        url: "./Gym-app/",
         description: "Track workout sets, reps, and session volume."
       },
       {
@@ -432,7 +432,7 @@
         category: "Music",
         badgeClass: "blue",
         status: "Live",
-        url: "https://atomic2.github.io/Guitar-scales-and-chords/",
+        url: "./Guitar-scales-and-chords/",
         description: "Interactive 6-string fretboard reference for scales, triads, chords, and progressions."
       },
       {
@@ -442,7 +442,7 @@
         category: "Music",
         badgeClass: "blue",
         status: "Live",
-        url: "https://atomic2.github.io/Guitar-tuner/",
+        url: "./Guitar-tuner/",
         description: "Live mic chromatic tuner and clickable string pitch pipe."
       }
     ];
@@ -474,6 +474,7 @@
 
     if (matchedApp && params.get("redirect") === "1") {
       const targetUrl = new URL(matchedApp.url, location.href);
+      targetUrl.searchParams.set("from", "hub");
       location.replace(targetUrl.toString());
     }
 
@@ -493,47 +494,11 @@
       document.getElementById("fbBanner").classList.add("hidden");
     });
 
-    function resolveCleanAppUrl(baseUrl) {
-      return new URL(baseUrl, location.href).href;
-    }
-
-    function openAppWindow(url) {
-      const fullUrl = resolveCleanAppUrl(url);
-      const win = window.open(fullUrl, "_blank", "noopener");
-      if (win) {
-        win.focus();
-      }
-    }
-
-    let deferredHubPrompt = null;
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredHubPrompt = e;
-    });
-
-    async function triggerNativeInstallPrompt() {
-      if (!deferredHubPrompt) return false;
-      try {
-        deferredHubPrompt.prompt();
-        await deferredHubPrompt.userChoice;
-        deferredHubPrompt = null;
-        return true;
-      } catch (_) {
-        return false;
-      }
-    }
-
-    async function saveAppShortcut(appId) {
-      const app = APPS.find((a) => a.id === appId);
-      if (!app) return;
-
-      const cleanUrl = resolveCleanAppUrl(app.url);
-      if (new URL(cleanUrl).origin === location.origin) {
-        const prompted = await triggerNativeInstallPrompt();
-        if (prompted) return;
-      }
-
-      openAppWindow(cleanUrl);
+    function buildAppLaunchUrl(baseUrl, withShortcut = false) {
+      const url = new URL(baseUrl, location.href);
+      url.searchParams.set("from", "hub");
+      if (withShortcut) url.searchParams.set("shortcut", "1");
+      return url.pathname + url.search;
     }
 
     function renderCategories() {
@@ -586,7 +551,8 @@
       appGrid.innerHTML = filtered
         .map((app) => {
           const isFeatured = app.id === focusedAppId;
-          const cleanUrl = resolveCleanAppUrl(app.url);
+          const openUrl = buildAppLaunchUrl(app.url, false);
+          const saveUrl = buildAppLaunchUrl(app.url, true);
           return `
             <div class="app-card ${isFeatured ? "featured" : ""}" data-app-id="${app.id}">
               <div>
@@ -600,13 +566,13 @@
               <div class="card-footer">
                 <span class="path-label">${app.url}</span>
                 <div class="controls">
-                  <button type="button" class="pill-btn" data-save-app="${app.id}" title="Save shortcut for ${app.name}">⬇ Save</button>
                   ${
                     app.extraLink
-                      ? `<button type="button" class="pill-btn" onclick="openAppWindow('${resolveCleanAppUrl(app.extraLink.url)}')">${app.extraLink.label}</button>`
+                      ? `<a class="pill-btn" href="${buildAppLaunchUrl(app.extraLink.url, false)}">${app.extraLink.label}</a>`
                       : ""
                   }
-                  <button type="button" class="pill-btn primary" onclick="openAppWindow('${cleanUrl}')">Open →</button>
+                  <a class="pill-btn" href="${saveUrl}" title="Open app and save icon to Home Screen or Desktop">+ Save Icon</a>
+                  <a class="pill-btn primary" href="${openUrl}">Open →</a>
                 </div>
               </div>
             </div>
@@ -614,12 +580,6 @@
         })
         .join("");
     }
-
-    appGrid.addEventListener("click", (e) => {
-      const saveBtn = e.target.closest("button[data-save-app]");
-      if (!saveBtn) return;
-      saveAppShortcut(saveBtn.dataset.saveApp);
-    });
 
     clearFocusBtn.addEventListener("click", () => {
       focusedAppId = "";
@@ -635,8 +595,20 @@
       renderApps();
     });
 
+    let deferredHubPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredHubPrompt = e;
+    });
+
     document.getElementById("installHubBtn").addEventListener("click", async () => {
-      await triggerNativeInstallPrompt();
+      if (deferredHubPrompt) {
+        deferredHubPrompt.prompt();
+        await deferredHubPrompt.userChoice;
+        deferredHubPrompt = null;
+      } else {
+        alert("To save this App Hub to your device:\n• Android / Chrome: Tap ⋮ (top right) → 'Install app' or 'Add to Home screen'\n• iPhone / Safari: Tap Share (□↑) → 'Add to Home Screen'\n• Desktop Chrome / Edge: Click the install icon in the address bar.");
+      }
     });
 
     const themeBtn = document.getElementById("themeBtn");
