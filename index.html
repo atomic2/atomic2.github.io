@@ -475,16 +475,22 @@
         url: "./Candy-Drop/",
         description: "Have fun match 3 in a row to consistantly clear levels."
     },
-      {
-        id:"smash",
-        aliases: ["sling-and-smash"],
-        name: "Sling and Smash",
-        category: "Games",
-        badgeClass: "blue",
-        status: "Live",
-        url: "./Sling-and-Smash/",
-        description: "Smash your way through the levels"
-      }
+{
+  id: "smash",
+  aliases: ["sling-and-smash", "candy-drop"],
+  name: "Candy Drop: Sling & Smash",
+  short_name: "Candy Drop",
+  category: "Games",
+  badgeClass: "blue",
+  status: "Live",
+  url: "./Sling-and-Smash/",
+  start_url: "./Sling-and-Smash/",
+  display: "fullscreen",
+  orientation: "landscape",
+  background_color: "#0b1120",
+  theme_color: "#0b1120",
+  description: "Smash your way through 3D physics levels with rotating biomes"
+}
     ];
 
     function normalizeSlug(raw = "") {
