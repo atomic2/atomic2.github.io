@@ -339,6 +339,36 @@
     }
 
     .hidden { display: none !important; }
+
+    /* In-Hub App Frame (for live Xmas injection without editing individual apps) */
+    .app-frame-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+    }
+    .app-frame-overlay iframe {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .app-frame-back {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 10000;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 16, 18, 0.78);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font: 700 12px system-ui, sans-serif;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
   </style>
 </head>
 <body>
@@ -378,17 +408,16 @@
       Facebook share links: <code>https://atomic2.github.io/?app=golf</code> • <code>?app=tabs</code> • <code>?app=metronome</code> • <code>?app=volumetrack</code>
     </div>
   </div>
-  
-      if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
-    }
-    <div class="app-frame-overlay hidden" id="appFrameOverlay">
+
+  <div class="app-frame-overlay hidden" id="appFrameOverlay">
     <button type="button" class="app-frame-back" id="appFrameBack">← Hub</button>
     <iframe id="appFrame" allow="autoplay; microphone; fullscreen"></iframe>
   </div>
 
   <script>
-
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
 
     const APPS = [
       {
@@ -452,7 +481,7 @@
         description: "Live mic chromatic tuner and clickable string pitch pipe."
       },
       {
-       id: "riff",
+        id: "riff",
         aliases: ["riff-pad"],
         name: "Riff Pad",
         category: "Music",
@@ -460,9 +489,9 @@
         status: "Live",
         url: "./Riff-Pad/",
         description: "Live mic chromatic tuner and clickable string pitch pipe."
-    },
-    {
-       id: "block",
+      },
+      {
+        id: "block",
         aliases: ["block-stack"],
         name: "Block Stack",
         category: "Games",
@@ -470,9 +499,9 @@
         status: "Live",
         url: "./Block-stack/",
         description: "Have fun and create the lines before it's too late."
-    },
+      },
       {
-        id:"candy",
+        id: "candy",
         aliases: ["candy-drop"],
         name: "Candy Drop",
         category: "Games",
@@ -480,9 +509,9 @@
         status: "Live",
         url: "./Candy-Drop/",
         description: "Have fun match 3 in a row to consistantly clear levels."
-    },
-{
-        id:"smash",
+      },
+      {
+        id: "smash",
         aliases: ["sling-and-smash"],
         name: "Sling and Smash",
         category: "Games",
@@ -490,10 +519,9 @@
         status: "Live",
         url: "./Sling-and-Smash/",
         description: "Smash your way through the levels"
-
-},
+      },
       {
-        id:"sudoku",
+        id: "sudoku",
         aliases: ["sudoku"],
         name: "Sudoku Fun",
         category: "Games",
@@ -501,9 +529,9 @@
         status: "Live",
         url: "./Sudoku/",
         description: "Unlimited and ad free Sudoku"
-       },
-            {
-        id:"Blast",
+      },
+      {
+        id: "Blast",
         aliases: ["block-blast"],
         name: "Block Blast",
         category: "Games",
@@ -511,8 +539,7 @@
         status: "Live",
         url: "./Block-blast/",
         description: "Line em up and win the game"
-       }
-      
+      }
     ];
 
     function normalizeSlug(raw = "") {
@@ -719,35 +746,7 @@
 
     renderCategories();
     renderApps();
-    /* In-Hub App Frame (for live Xmas injection without editing individual apps) */
-    .app-frame-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: #000;
-      display: flex;
-      flex-direction: column;
-    }
-    .app-frame-overlay iframe {
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-    .app-frame-back {
-      position: fixed;
-      top: 10px;
-      left: 10px;
-      z-index: 10000;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(15, 16, 18, 0.78);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      font: 700 12px system-ui, sans-serif;
-      cursor: pointer;
-      backdrop-filter: blur(6px);
-    }
+
     const appFrameOverlay = document.getElementById("appFrameOverlay");
     const appFrame = document.getElementById("appFrame");
     const appFrameBack = document.getElementById("appFrameBack");
